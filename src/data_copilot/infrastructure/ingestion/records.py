@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Final, cast
@@ -15,6 +16,9 @@ MINIMUM_RATING: Final[float] = 1.0
 MAXIMUM_RATING: Final[float] = 5.0
 MAXIMUM_NEGATIVE_RATING: Final[float] = 2.0
 MINIMUM_POSITIVE_RATING: Final[float] = 4.0
+PRICE_NUMBER_PATTERN: Final[re.Pattern[str]] = re.compile(
+    r"\d+(?:,\d{3})*(?:\.\d+)?",
+)
 
 
 class SourceRecordValidationError(ValueError):
@@ -140,7 +144,7 @@ def build_product_record(source_record: Mapping[str, object]) -> dict[str, objec
             f"average_rating must be between 0 and {MAXIMUM_RATING}.",
         )
 
-    price_amount = _read_optional_number(source_record, "price")
+    price_amount = _read_optional_price(source_record)
     if price_amount is not None and price_amount < 0:
         raise SourceRecordValidationError(
             "negative_price",
@@ -251,6 +255,28 @@ def _read_optional_number(
             f"{field_name} must be numeric when present.",
         )
     return float(field_value)
+
+
+def _read_optional_price(source_record: Mapping[str, object]) -> float | None:
+    field_value = source_record.get("price")
+    if field_value is None:
+        return None
+    if isinstance(field_value, bool):
+        raise SourceRecordValidationError(
+            "invalid_number",
+            "price must be numeric when present.",
+        )
+    if isinstance(field_value, (int, float)):
+        return float(field_value)
+    if isinstance(field_value, str):
+        price_match = PRICE_NUMBER_PATTERN.search(field_value)
+        if price_match is None:
+            return None
+        return float(price_match.group(0).replace(",", ""))
+    raise SourceRecordValidationError(
+        "invalid_number",
+        "price must be numeric when present.",
+    )
 
 
 def _require_integer(source_record: Mapping[str, object], field_name: str) -> int:

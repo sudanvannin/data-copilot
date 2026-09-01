@@ -51,7 +51,7 @@ def test_builds_product_with_normalized_text_and_json() -> None:
         "title": "Space Game",
         "main_category": "Video Games",
         "store": "Studio",
-        "price": 39.9,
+        "price": "from 39.90",
         "average_rating": 4.5,
         "rating_number": 100,
         "description": ["Explore", "Build"],
@@ -67,3 +67,16 @@ def test_builds_product_with_normalized_text_and_json() -> None:
     assert product_record["category_text"] == "Video Games > PC"
     assert product_record["details_json"] == '{"Language":"English"}'
     assert product_record["bought_together_json"] is None
+    assert product_record["price_amount"] == 39.9
+
+
+def test_treats_unavailable_textual_price_as_missing() -> None:
+    source_record: dict[str, object] = {
+        "parent_asin": "PRODUCT-1",
+        "title": "Space Game",
+        "price": "—",
+    }
+
+    product_record = build_product_record(source_record)
+
+    assert product_record["price_amount"] is None
