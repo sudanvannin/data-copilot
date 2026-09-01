@@ -68,6 +68,10 @@ strict = true
 files = ["src/data_copilot", "scripts"]
 mypy_path = "src"
 
+[[tool.mypy.overrides]]
+module = ["pyarrow", "pyarrow.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 addopts = "-ra --strict-config --strict-markers"
 testpaths = ["tests"]
