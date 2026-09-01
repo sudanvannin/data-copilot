@@ -2,7 +2,7 @@
 
 ## Fase atual
 
-Fase 3 — Ingestão streaming para Parquet, concluída.
+Fase 4 — Camada analítica DuckDB, concluída.
 
 ## Concluído
 
@@ -30,10 +30,17 @@ Fase 3 — Ingestão streaming para Parquet, concluída.
 - [x] Registros inválidos preservados em Parquet de quarentena.
 - [x] Manifesto de ingestão com schema, horários e contagens reconciliadas.
 - [x] Reexecução completa validada sem acumular arquivos processados.
+- [x] Seis views DuckDB estáveis criadas diretamente sobre os Parquet.
+- [x] Política determinística de deduplicação documentada no ADR 0002.
+- [x] Onze métricas oficiais implementadas e documentadas com fórmulas.
+- [x] Filtros de ano e produto implementados com parâmetros SQL.
+- [x] Seis consultas de referência aprovadas e limitadas por nome.
+- [x] Métricas oficiais reconciliadas campo a campo com snapshots de referência.
+- [x] Manifesto local de validação analítica criado atomicamente.
+- [x] Views, métricas, filtros, allowlist e falhas cobertos por testes automatizados.
 
 ## Não iniciado
 
-- [ ] Views DuckDB.
 - [ ] Catálogo semântico.
 - [ ] Embeddings.
 - [ ] Text-to-SQL.
@@ -47,14 +54,35 @@ Fase 3 — Ingestão streaming para Parquet, concluída.
 - O limite local é de aproximadamente 20 GB.
 - Strategy será usado somente em componentes intercambiáveis.
 - Consultas geradas serão exclusivamente de leitura.
+- Reviews repetidos permanecem no Parquet e são deduplicados somente em
+  `analytics_reviews`.
+- Entre observações de um mesmo `review_id`, prevalece o maior
+  `helpful_vote_count`, com desempate determinístico.
 
 ## Validações da fase
 
-- ruff check .: passou.
-- ruff format --check .: passou, 39 arquivos formatados.
-- mypy src/data_copilot scripts: passou, 33 arquivos analisados.
-- pytest: passou, 18 testes.
-- python scripts/check_storage_budget.py: passou.
+- `ruff check .`: passou.
+- `ruff format --check .`: passou, 46 arquivos formatados.
+- `mypy src`: passou, 33 arquivos analisados.
+- `pytest`: passou, 25 testes.
+- `python scripts/check_storage_budget.py`: passou.
+- `python -u scripts/validate_analytics.py`: passou sobre a base completa.
+- Linhas de reviews na origem: 4.624.614.
+- Reviews analíticos e identificadores distintos: 4.570.966.
+- Linhas repetidas reconciliadas: 53.648.
+- Produtos e identificadores distintos: 137.260.
+- Reviews reconciliados pelas métricas mensais: 4.570.966.
+- Métricas oficiais: nota média 4,0483; 18,1295% negativos; 74,5159%
+  positivos; 86,1223% de compras verificadas; 5.618.640 votos úteis.
+- Produtos com preço: 61.991; preço médio 45,7259.
+- Consultas de referência: 1 snapshot oficial, 5 notas, 26 anos, 20 produtos
+  líderes, 1 cobertura de preços e 297 competências mensais.
+- Consulta analítica oficial de reviews: 7,56 segundos na validação integral.
+- Consulta de reconciliação mais abrangente: 17,72 segundos.
+- Armazenamento gerenciado: 2.037.618.112 de 20.000.000.000 bytes.
+
+### Validações preservadas da ingestão
+
 - Video_Games.jsonl.gz: gzip íntegro, 814.206.092 bytes.
 - Video_Games.jsonl.gz SHA-256:
   52d8762c94a5b99d3bccdb31c15cc6c99e05c89f9042cd3753b3b623a44bc193.
@@ -76,7 +104,11 @@ Fase 3 — Ingestão streaming para Parquet, concluída.
   política de deduplicação seja decidida explicitamente na camada analítica.
 - A quarentena contém um review com `helpful_vote` negativo e nove produtos sem
   título obrigatório.
+- Há 436 reviews analíticos sem produto correspondente no catálogo, equivalentes
+  a aproximadamente 0,0095% dos reviews. Eles permanecem disponíveis em
+  `analytics_reviews` e não entram em agregações ancoradas no catálogo de
+  produtos.
 
 ## Próxima ação
 
-Após autorização explícita, iniciar somente a Fase 4 — camada analítica DuckDB.
+Após autorização explícita, iniciar somente a Fase 5 — catálogo semântico.

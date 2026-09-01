@@ -6,8 +6,8 @@ O projeto combinará Text-to-SQL, DuckDB, Parquet, embeddings de produtos e cons
 
 ## Estado
 
-O repositório concluiu a Fase 3: ingestão streaming para Parquet. A Fase 4 ainda
-não foi iniciada e depende de autorização explícita.
+O repositório concluiu a Fase 4: camada analítica DuckDB validada sobre toda a
+base local. A Fase 5, catálogo semântico, ainda não foi iniciada.
 
 Consulte:
 
@@ -90,3 +90,29 @@ Resultados locais da execução validada:
 Os dados processados, a quarentena e os manifestos locais permanecem fora do
 Git. O pipeline reconcilia as contagens e publica cada Parquet somente depois
 de fechar seu arquivo temporário.
+
+## Camada analítica
+
+Para validar todas as views, métricas e consultas de referência sobre os
+Parquet locais:
+
+~~~powershell
+python -u scripts\validate_analytics.py
+~~~
+
+A execução validada reconciliou 4.624.614 linhas de origem em 4.570.966 reviews
+analíticos únicos e 137.260 produtos. As 53.648 linhas repetidas permanecem nos
+Parquet para auditoria e são deduplicadas deterministicamente apenas pela view
+`analytics_reviews`.
+
+O catálogo DuckDB expõe somente estas relações estáveis:
+
+- `analytics_reviews`;
+- `analytics_products`;
+- `analytics_product_performance`;
+- `analytics_monthly_review_metrics`;
+- `semantic_products`;
+- `semantic_reviews`.
+
+O manifesto local da validação é gravado em
+`data/manifests/analytics_validation.json` e permanece fora do Git.
