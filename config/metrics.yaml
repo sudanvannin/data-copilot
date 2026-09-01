@@ -1,0 +1,12 @@
+metrics:
+  review_count:
+    description: Quantidade de reviews no agrupamento solicitado.
+    source_relation: analytics_reviews
+
+  average_rating:
+    description: Média aritmética das notas dos reviews.
+    source_relation: analytics_reviews
+
+  negative_review_rate:
+    description: Percentual de reviews com nota 1 ou 2.
+    source_relation: analytics_reviews

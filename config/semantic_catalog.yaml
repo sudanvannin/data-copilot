@@ -1,0 +1,9 @@
+catalog:
+  version: 1
+  language: pt-BR
+  relations: []
+  metrics: []
+  examples: []
+
+# Reason: O catálogo permanece vazio até a camada Parquet e as views DuckDB
+# terem contratos validados por testes.

@@ -1,0 +1,16 @@
+application:
+  environment: local
+  maximum_result_row_count: 200
+  query_timeout_seconds: 15
+  maximum_storage_bytes: 20000000000
+
+data:
+  directory: data
+  persist_decompressed_jsonl: false
+
+embeddings:
+  scope: products_only
+
+sql:
+  dialect: duckdb
+  read_only: true
