@@ -1,12 +1,55 @@
 metrics:
   review_count:
-    description: Quantidade de reviews no agrupamento solicitado.
+    description: Quantidade de reviews analíticos no agrupamento solicitado.
+    expression: COUNT(*)
+    source_relation: analytics_reviews
+
+  unique_reviewer_count:
+    description: Quantidade de usuários distintos que publicaram reviews.
+    expression: COUNT(DISTINCT user_id)
     source_relation: analytics_reviews
 
   average_rating:
     description: Média aritmética das notas dos reviews.
+    expression: AVG(rating)
+    source_relation: analytics_reviews
+
+  negative_review_count:
+    description: Quantidade de reviews com nota 1 ou 2.
+    expression: COUNT(*) FILTER (WHERE is_negative_review)
     source_relation: analytics_reviews
 
   negative_review_rate:
-    description: Percentual de reviews com nota 1 ou 2.
+    description: Proporção entre zero e um de reviews com nota 1 ou 2.
+    expression: AVG(CAST(is_negative_review AS INTEGER))
     source_relation: analytics_reviews
+
+  positive_review_count:
+    description: Quantidade de reviews com nota 4 ou 5.
+    expression: COUNT(*) FILTER (WHERE is_positive_review)
+    source_relation: analytics_reviews
+
+  positive_review_rate:
+    description: Proporção entre zero e um de reviews com nota 4 ou 5.
+    expression: AVG(CAST(is_positive_review AS INTEGER))
+    source_relation: analytics_reviews
+
+  verified_purchase_count:
+    description: Quantidade de reviews originados de compras verificadas.
+    expression: COUNT(*) FILTER (WHERE verified_purchase)
+    source_relation: analytics_reviews
+
+  verified_purchase_rate:
+    description: Proporção entre zero e um de reviews de compras verificadas.
+    expression: AVG(CAST(verified_purchase AS INTEGER))
+    source_relation: analytics_reviews
+
+  helpful_vote_count:
+    description: Soma dos votos úteis recebidos pelos reviews.
+    expression: SUM(helpful_vote_count)
+    source_relation: analytics_reviews
+
+  average_product_price:
+    description: Preço médio entre os produtos que possuem preço disponível.
+    expression: AVG(price_amount)
+    source_relation: analytics_products
