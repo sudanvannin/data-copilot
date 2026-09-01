@@ -6,8 +6,8 @@ O projeto combinará Text-to-SQL, DuckDB, Parquet, embeddings de produtos e cons
 
 ## Estado
 
-O repositório concluiu a Fase 2: download controlado. A Fase 3 ainda não foi
-iniciada e depende de autorização explícita.
+O repositório concluiu a Fase 3: ingestão streaming para Parquet. A Fase 4 ainda
+não foi iniciada e depende de autorização explícita.
 
 Consulte:
 
@@ -70,3 +70,23 @@ python -u scripts\download_dataset.py
 O downloader verifica espaço livre, respeita o orçamento de 20 GB, usa
 intervalos retomáveis, valida o gzip completo, calcula SHA-256 e grava o
 manifesto atomicamente.
+
+## Ingestão local
+
+Para transformar os gzip em Parquet com lotes limitados:
+
+~~~powershell
+python -u scripts\ingest_dataset.py
+~~~
+
+Resultados locais da execução validada:
+
+- 4.624.614 reviews aceitos e particionados por ano;
+- 137.260 produtos aceitos;
+- 10 registros inválidos preservados em Parquet de quarentena;
+- 27 arquivos Parquet processados, ocupando aproximadamente 1,12 GB;
+- manifesto em `data/manifests/ingestion_manifest.json`.
+
+Os dados processados, a quarentena e os manifestos locais permanecem fora do
+Git. O pipeline reconcilia as contagens e publica cada Parquet somente depois
+de fechar seu arquivo temporário.
