@@ -47,7 +47,7 @@ A aplicação escreve eventos estruturados em JSON no `stdout`.
 
 ## Limites atuais
 
-- não iniciar ingestão sem autorização da Fase 3;
+- não iniciar o catálogo semântico (Fase 5) sem autorização;
 - não persistir JSONL descompactado;
 - não criar embeddings de reviews;
 - não executar SQL gerado por LLM sem validação.
